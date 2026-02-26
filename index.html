@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apexure — Built Different.</title>
+    <link rel="icon" type="image/webp" href="favicon (1).webp" />
+    <meta name="description"
+        content="A platform engineered for those who refuse ordinary. Apexure — where performance meets identity." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* =====================================================
+       RESET & BASE
+    ===================================================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #050505;
+            --bg-deep: #0A000F;
+            --accent: #CC00FF;
+            --violet: #7B00FF;
+            --cta-from: #FF00CC;
+            --cta-to: #7000FF;
+            --glow-bg: #1A0025;
+            --text-head: rgba(255, 255, 255, 0.92);
+            --text-body: rgba(255, 255, 255, 0.60);
+            --nav-bg: rgba(5, 0, 10, 0.75);
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-head);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            /* The scroll track is created by the #scroll-track div */
+        }
+
+        /* Prevent body scroll — we'll handle scroll via JS on the outer wrapper */
+        body.lock-scroll {
+            overflow: hidden;
+        }
+
+        /* =====================================================
+       TYPOGRAPHY UTILITIES
+    ===================================================== */
+        .label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 18px;
+            display: block;
+        }
+
+        .head-xl {
+            font-size: clamp(3rem, 7vw, 7.5rem);
+            font-weight: 800;
+            line-height: 1.0;
+            letter-spacing: -0.03em;
+            color: var(--text-head);
+        }
+
+        .head-lg {
+            font-size: clamp(2.4rem, 5vw, 5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            color: var(--text-head);
+        }
+
+        .sub {
+            font-size: clamp(1rem, 1.6vw, 1.25rem);
+            font-weight: 400;
+            line-height: 1.65;
+            color: var(--text-body);
+            max-width: 520px;
+        }
+
+        .sub-hero {
+            font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+            font-weight: 300;
+            letter-spacing: 0.01em;
+            color: var(--text-body);
+            margin-top: 10px;
+        }
+
+        /* =====================================================
+       NAVBAR
+    ===================================================== */
+        #navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 48px 0;
+            background: transparent;
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #navbar.scrolled {
+            height: 70px;
+            padding-top: 0;
+            background: var(--nav-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            flex-shrink: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-brand:hover {
+            opacity: 0.8;
+        }
+
+        .nav-brand img {
+            height: 24px;
+            width: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.55);
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .nav-cta {
+            flex-shrink: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .nav-cta::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 100px;
+            background: linear-gradient(135deg, var(--cta-from), var(--cta-to));
+            z-index: -1;
+            transition: opacity 0.4s ease;
+            opacity: 0.5;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(204, 0, 255, 0.3);
+        }
+
+        .nav-cta:hover::before {
+            opacity: 1;
+        }
+
+        .nav-cta:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* =====================================================
+       SCROLL TRACK — creates scrollable height
+    ===================================================== */
+        #scroll-track {
+            /* 600vh gives us a generous scroll canvas */
+            height: 600vh;
+            position: relative;
+        }
+
+        /* =====================================================
+       STICKY CANVAS WRAPPER
+    ===================================================== */
+        #sticky-shell {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse 80% 70% at 50% 50%, var(--glow-bg) 0%, #050505 60%);
+        }
+
+        /* Ambient glow layer behind canvas */
+        #ambient-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(30, 0, 50, 0.9) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* The actual canvas for the image sequence */
+        #logo-canvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            /* sizing handled by JS */
+        }
+
+        /* =====================================================
+       TEXT OVERLAY PANELS
+       Each panel is absolutely positioned in the sticky shell
+    ===================================================== */
+        .copy-panel {
+            position: absolute;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            /* individual panels set their own position */
+            transition: none;
+            /* controlled purely by JS */
+            will-change: opacity, transform;
+        }
+
+        /* Panel 1 — Hero, centered */
+        #panel-1 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, calc(-50% + 30px));
+            text-align: center;
+            width: min(800px, 90vw);
+        }
+
+        /* Panel 2 — Left aligned */
+        #panel-2 {
+            top: 50%;
+            left: 6vw;
+            transform: translateY(calc(-50% + 30px));
+            text-align: left;
+            width: min(520px, 42vw);
+        }
+
+        @media (max-width: 900px) {
+            #panel-2 {
+                width: 85vw;
+                left: 7vw;
+            }
+        }
+
+        /* Panel 3 — Right aligned */
+        #panel-3 {
+            top: 50%;
+            right: 6vw;
+            left: auto;
+            transform: translateY(calc(-50% + 30px));
+            text-align: right;
+            width: min(480px, 40vw);
+        }
+
+        @media (max-width: 900px) {
+            #panel-3 {
+                width: 85vw;
+                right: 7vw;
+            }
+        }
+
+        /* Panel 4 — Left aligned */
+        #panel-4 {
+            top: 50%;
+            left: 6vw;
+            transform: translateY(calc(-50% + 30px));
+            text-align: left;
+            width: min(520px, 42vw);
+        }
+
+        @media (max-width: 900px) {
+            #panel-4 {
+                width: 85vw;
+                left: 7vw;
+            }
+        }
+
+        /* Panel 5 — Centered CTA */
+        #panel-5 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, calc(-50% + 30px));
+            text-align: center;
+            width: min(680px, 90vw);
+        }
+
+        /* =====================================================
+       PANEL INNER ELEMENTS
+    ===================================================== */
+        .panel-headline {
+            display: block;
+            margin-bottom: 18px;
+        }
+
+        .panel-sub {
+            margin-top: 16px;
+        }
+
+        .panel-dots {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        #panel-3 .panel-dots {
+            align-items: flex-end;
+        }
+
+        .panel-dot-line {
+            font-size: 15px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #panel-3 .panel-dot-line {
+            flex-direction: row-reverse;
+        }
+
+        .panel-dot-line::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+            box-shadow: 0 0 6px var(--accent);
+        }
+
+        /* =====================================================
+       HERO SUBTITLE STYLING
+    ===================================================== */
+        .hero-tagline {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 300;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .hero-body {
+            font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+            font-weight: 400;
+            color: var(--text-body);
+            line-height: 1.7;
+            margin-top: 20px;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* =====================================================
+       CTA BUTTONS (Panel 5)
+    ===================================================== */
+        .cta-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 44px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            background: linear-gradient(135deg, var(--cta-from), var(--cta-to));
+            border: none;
+            cursor: pointer;
+            transition: box-shadow 0.3s, transform 0.25s;
+            box-shadow: 0 0 0 0 rgba(255, 0, 204, 0);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 40px 4px rgba(204, 0, 255, 0.45), 0 4px 24px rgba(255, 0, 204, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-body);
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            padding-bottom: 2px;
+            transition: color 0.25s, border-color 0.25s;
+        }
+
+        .btn-secondary:hover {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+
+        /* =====================================================
+       LOADING OVERLAY
+    ===================================================== */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-brand {
+            height: 40px;
+            width: auto;
+            margin-bottom: 8px;
+        }
+
+        .loader-brand img {
+            height: 100%;
+            width: auto;
+        }
+
+        .loader-bar-wrap {
+            width: 220px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .loader-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cta-from), var(--cta-to));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .loader-text {
+            font-size: 12px;
+            color: var(--text-body);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* =====================================================
+       WATERMARK BLOCKER
+    ===================================================== */
+        #watermark-blocker {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 140px;
+            height: 60px;
+            background: #050505;
+            z-index: 5;
+            pointer-events: none;
+            /* Subtle radial fade to match any slight glow variance */
+            mask-image: radial-gradient(circle at bottom right, black 50%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at bottom right, black 50%, transparent 100%);
+        }
+
+        /* =====================================================
+       RESPONSIVE NAV COLLAPSES AT SMALL WIDTH
+    ===================================================== */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            #navbar {
+                padding: 0 20px;
+            }
+        }
+
+        /* =====================================================
+       NOISE TEXTURE OVERLAY (subtle grain)
+    ===================================================== */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 5000;
+            opacity: 0.35;
+            mix-blend-mode: overlay;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Loading screen -->
+    <div id="loader">
+        <div class="loader-brand">
+            <img src="apexure-logo_logo-white 1.png" alt="Apex Logo">
+        </div>
+        <div class="loader-bar-wrap">
+            <div class="loader-bar-fill" id="loader-fill"></div>
+        </div>
+        <div class="loader-text">Loading experience</div>
+    </div>
+
+
+    <!-- NAVBAR -->
+    <nav id="navbar" role="navigation" aria-label="Main navigation">
+        <a href="#" class="nav-brand">
+            <img src="apexure-logo_logo-white 1.png" alt="Apex Logo">
+        </a>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Features</a></li>
+            <li><a href="#">Pricing</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+        <a href="#" class="nav-cta" id="nav-cta-btn">Get Started</a>
+    </nav>
+
+    <!-- SCROLL TRACK — sets page height -->
+    <div id="scroll-track">
+
+        <!-- STICKY CANVAS SHELL — stays fixed while scrolling through the track -->
+        <div id="sticky-shell">
+
+            <!-- Ambient glow -->
+            <div id="ambient-glow"></div>
+
+            <!-- Watermark Blocker to hide "Veo" -->
+            <div id="watermark-blocker"></div>
+
+            <!-- Image sequence canvas -->
+            <canvas id="logo-canvas"></canvas>
+
+            <!-- =====================================================
+           COPY PANELS
+      ===================================================== -->
+
+            <!-- Panel 1: Hero (0–15% scroll) -->
+            <div class="copy-panel" id="panel-1" aria-label="Hero section">
+                <span class="hero-tagline">The New Standard</span>
+                <h1 class="head-xl panel-headline">Built Different.</h1>
+                <p class="sub-hero">Where performance meets identity.</p>
+                <p class="hero-body">A platform engineered for those who refuse ordinary.</p>
+            </div>
+
+            <!-- Panel 2: Engineered for scale (15–40%) -->
+            <div class="copy-panel" id="panel-2" aria-label="Scale section">
+                <span class="label">Architecture</span>
+                <h2 class="head-lg panel-headline">Engineered<br>for scale.</h2>
+                <p class="sub panel-sub">Every decision, every detail, every line of code — precision-crafted for
+                    performance that never compromises.</p>
+            </div>
+
+            <!-- Panel 3: Intelligent by design (40–65%) -->
+            <div class="copy-panel" id="panel-3" aria-label="Intelligence section">
+                <span class="label">Intelligence</span>
+                <h2 class="head-lg panel-headline">Intelligent<br>by design.</h2>
+                <div class="panel-dots">
+                    <span class="panel-dot-line">Adapts to your workflow in real time.</span>
+                    <span class="panel-dot-line">Smart systems that learn, refine, and optimize.</span>
+                    <span class="panel-dot-line">Your tools, amplified.</span>
+                </div>
+            </div>
+
+            <!-- Panel 4: Clarity through complexity (65–85%) -->
+            <div class="copy-panel" id="panel-4" aria-label="Clarity section">
+                <span class="label">Engineering</span>
+                <h2 class="head-lg panel-headline">Clarity through<br>complexity.</h2>
+                <p class="sub panel-sub">Beneath every seamless experience is a layer of sophisticated engineering —
+                    invisible to the user, extraordinary in impact.</p>
+            </div>
+
+            <!-- Panel 5: CTA (85–100%) -->
+            <div class="copy-panel" id="panel-5" aria-label="Call to action section">
+                <span class="label">Get Started</span>
+                <h2 class="head-lg panel-headline">Ready to build?</h2>
+                <p class="sub" style="margin:0 auto; text-align:center;">Join the next generation of creators, builders,
+                    and visionaries.</p>
+                <div class="cta-group">
+                    <a href="#" class="btn-primary" id="main-cta">Start Building</a>
+                    <a href="#" class="btn-secondary">See how it works</a>
+                </div>
+            </div>
+
+        </div><!-- /#sticky-shell -->
+    </div><!-- /#scroll-track -->
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ==========================================================
+               CONFIGURATION
+            ========================================================== */
+            const TOTAL_FRAMES = 240;
+            const FRAME_DIR = 'ezgif/';
+            const FRAME_PREFIX = 'ezgif-frame-';
+            const FRAME_EXT = '.jpg';
+
+            // Pad a number to 3 digits
+            function padNum(n) {
+                return String(n).padStart(3, '0');
+            }
+
+            // Build all frame URLs
+            const frameUrls = [];
+            for (let i = 1; i <= TOTAL_FRAMES; i++) {
+                frameUrls.push(`${FRAME_DIR}${FRAME_PREFIX}${padNum(i)}${FRAME_EXT}`);
+            }
+
+            /* ==========================================================
+               PANEL SCROLL REGIONS
+               Each entry: [startPct, peakInPct, peakOutPct, endPct]
+               Opacity ramps 0→1 from start→peakIn, holds 1 peakIn→peakOut,
+               ramps 1→0 peakOut→end.
+            ========================================================== */
+            const PANELS = {
+                'panel-1': [0.00, 0.02, 0.12, 0.18],
+                'panel-2': [0.12, 0.18, 0.36, 0.44],
+                'panel-3': [0.38, 0.44, 0.62, 0.68],
+                'panel-4': [0.62, 0.68, 0.82, 0.88],
+                'panel-5': [0.84, 0.90, 0.98, 1.00],
+            };
+
+            /* ==========================================================
+               DOM REFS
+            ========================================================== */
+            const canvas = document.getElementById('logo-canvas');
+            const ctx = canvas.getContext('2d');
+            const loader = document.getElementById('loader');
+            const loaderFill = document.getElementById('loader-fill');
+            const navbar = document.getElementById('navbar');
+            const panels = {};
+            Object.keys(PANELS).forEach(id => {
+                panels[id] = document.getElementById(id);
+            });
+
+            /* ==========================================================
+               IMAGE PRELOADING
+            ========================================================== */
+            const images = new Array(TOTAL_FRAMES).fill(null);
+            let loadedCount = 0;
+            let allLoaded = false;
+
+            function preloadImages() {
+                return new Promise(resolve => {
+                    // Load in batches so the browser doesn't choke
+                    const BATCH = 20;
+                    let batchStart = 0;
+
+                    function loadBatch() {
+                        const end = Math.min(batchStart + BATCH, TOTAL_FRAMES);
+                        let batchDone = 0;
+                        const batchSize = end - batchStart;
+
+                        for (let i = batchStart; i < end; i++) {
+                            const img = new Image();
+                            const idx = i;
+                            img.onload = img.onerror = () => {
+                                images[idx] = img;
+                                loadedCount++;
+                                const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
+                                loaderFill.style.width = pct + '%';
+                                batchDone++;
+                                if (batchDone === batchSize) {
+                                    batchStart = end;
+                                    if (batchStart < TOTAL_FRAMES) {
+                                        loadBatch();
+                                    } else {
+                                        allLoaded = true;
+                                        resolve();
+                                    }
+                                }
+                            };
+                            img.src = frameUrls[i];
+                        }
+                    }
+
+                    loadBatch();
+                });
+            }
+
+            /* ==========================================================
+               CANVAS SIZING
+               Covers the full viewport while preserving image aspect ratio.
+            ========================================================== */
+            let canvasW = 0, canvasH = 0;
+            let imgW = 0, imgH = 0;
+
+            function sizeCanvas() {
+                canvasW = window.innerWidth;
+                canvasH = window.innerHeight;
+                canvas.width = canvasW;
+                canvas.height = canvasH;
+                canvas.style.width = canvasW + 'px';
+                canvas.style.height = canvasH + 'px';
+                canvas.style.left = '0';
+                canvas.style.top = '0';
+                canvas.style.transform = 'none';
+            }
+
+            window.addEventListener('resize', () => {
+                sizeCanvas();
+                drawFrame(currentFrame);
+            });
+
+            /* ==========================================================
+               FRAME DRAWING
+            ========================================================== */
+            let currentFrame = 0;
+            let rafId = null;
+            let targetFrame = 0;
+
+            function drawFrame(frameIdx) {
+                const img = images[frameIdx];
+                if (!img || !img.complete) return;
+
+                // Cache image dimensions once
+                if (!imgW && img.naturalWidth) {
+                    imgW = img.naturalWidth;
+                    imgH = img.naturalHeight;
+                }
+
+                // Cover strategy — fill the canvas while keeping aspect ratio
+                const scale = Math.max(canvasW / imgW, canvasH / imgH);
+                const drawW = imgW * scale;
+                const drawH = imgH * scale;
+                const drawX = (canvasW - drawW) / 2;
+                const drawY = (canvasH - drawH) / 2;
+
+                ctx.clearRect(0, 0, canvasW, canvasH);
+                ctx.drawImage(img, drawX, drawY, drawW, drawH);
+            }
+
+            /* ==========================================================
+               SCROLL HANDLER
+            ========================================================== */
+            let scrollPct = 0;
+
+            function onScroll() {
+                const scrollTop = window.scrollY;
+                const maxScroll = document.getElementById('scroll-track').scrollHeight - window.innerHeight;
+                scrollPct = Math.min(scrollTop / maxScroll, 1);
+
+                // Navbar fade
+                navbar.classList.toggle('scrolled', scrollTop > 10);
+
+                // Frame target
+                targetFrame = Math.min(
+                    Math.floor(scrollPct * (TOTAL_FRAMES - 1)),
+                    TOTAL_FRAMES - 1
+                );
+
+                // Panel opacities + transforms
+                Object.entries(PANELS).forEach(([id, [s, pIn, pOut, e]]) => {
+                    const el = panels[id];
+                    if (!el) return;
+
+                    let opacity = 0;
+                    let slideY = 0;
+
+                    if (scrollPct >= s && scrollPct < pIn) {
+                        const t = (scrollPct - s) / (pIn - s);
+                        opacity = easeOut(t);
+                        slideY = (1 - easeOut(t)) * 36;
+                    } else if (scrollPct >= pIn && scrollPct <= pOut) {
+                        opacity = 1;
+                        slideY = 0;
+                    } else if (scrollPct > pOut && scrollPct <= e) {
+                        const t = (scrollPct - pOut) / (e - pOut);
+                        opacity = 1 - easeIn(t);
+                        slideY = easeIn(t) * -28;
+                    }
+
+                    el.style.opacity = opacity;
+                    el.style.pointerEvents = opacity > 0.05 ? 'auto' : 'none';
+
+                    // Apply the base transform + scroll offset
+                    // Each panel has a base transform set via CSS class; we add translateY to it.
+                    applyPanelTransform(id, el, slideY);
+                });
+
+                // Draw immediately if no animation frame pending
+                if (!rafId) {
+                    rafId = requestAnimationFrame(renderFrame);
+                }
+            }
+
+            function applyPanelTransform(id, el, slideY) {
+                switch (id) {
+                    case 'panel-1':
+                    case 'panel-5':
+                        el.style.transform = `translate(-50%, calc(-50% + ${slideY}px))`;
+                        break;
+                    case 'panel-2':
+                    case 'panel-4':
+                        el.style.transform = `translateY(calc(-50% + ${slideY}px))`;
+                        break;
+                    case 'panel-3':
+                        el.style.transform = `translateY(calc(-50% + ${slideY}px))`;
+                        break;
+                }
+            }
+
+            function renderFrame() {
+                rafId = null;
+                // Step frame by at most 2 per tick to smooth large jumps
+                if (currentFrame !== targetFrame) {
+                    const diff = targetFrame - currentFrame;
+                    const step = diff > 0 ? Math.min(diff, 2) : Math.max(diff, -2);
+                    currentFrame = Math.max(0, Math.min(currentFrame + step, TOTAL_FRAMES - 1));
+                    if (currentFrame !== targetFrame) {
+                        rafId = requestAnimationFrame(renderFrame);
+                    }
+                }
+                drawFrame(currentFrame);
+            }
+
+            /* ==========================================================
+               EASING
+            ========================================================== */
+            function easeOut(t) { return 1 - Math.pow(1 - t, 2.5); }
+            function easeIn(t) { return Math.pow(t, 2); }
+
+            /* ==========================================================
+               AMBIENT GLOW PULSE (CSS-driven but kicked off from JS)
+            ========================================================== */
+            function startGlowPulse() {
+                const glow = document.getElementById('ambient-glow');
+                let tick = 0;
+                setInterval(() => {
+                    tick++;
+                    const pulse = 0.75 + 0.25 * Math.sin(tick * 0.04);
+                    glow.style.opacity = pulse;
+                }, 40);
+            }
+
+            /* ==========================================================
+               INIT
+            ========================================================== */
+            async function init() {
+                sizeCanvas();
+
+                // Draw frame 0 immediately if first image loads
+                const firstImg = new Image();
+                firstImg.src = frameUrls[0];
+                firstImg.onload = () => {
+                    images[0] = firstImg;
+                    imgW = firstImg.naturalWidth;
+                    imgH = firstImg.naturalHeight;
+                    drawFrame(0);
+                };
+
+                await preloadImages();
+
+                // All loaded — hide loader
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                    // Trigger initial panel render
+                    onScroll();
+                    startGlowPulse();
+                }, 300);
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+
+            init();
+        })();
+    </script>
+</body>
+
+</html>
